@@ -11,11 +11,13 @@ from .serializers import (
     OfferDetailSerializer,
 )
 from .permissions import IsBusinessUser, IsOfferOwner
+from .pagination import OfferPagination
 
 
 class OfferViewSet(viewsets.ModelViewSet):
     queryset = Offer.objects.all()
     serializer_class = OfferListSerializer
+    pagination_class = OfferPagination
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['title', 'description']
     ordering_fields = ['updated_at', 'min_price']
