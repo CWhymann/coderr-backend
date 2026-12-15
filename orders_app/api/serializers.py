@@ -50,3 +50,9 @@ class OrderCreateSerializer(serializers.ModelSerializer):
             offer_type=offer_detail.offer_type,
             status='in_progress',
         )
+
+
+class OrderUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Order
+        fields = ['status']
