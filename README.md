@@ -1,5 +1,4 @@
-﻿
-# Coderr Backend
+﻿# Coderr Backend
 
 REST API for a service marketplace. Business users publish offers, customers place orders, and both sides interact through reviews.
 
@@ -15,6 +14,8 @@ Prerequisites: Python 3.12+, Git
     python manage.py migrate
     python manage.py createsuperuser
     python manage.py runserver
+
+Optional: create a `.env` file in the project root containing `SECRET_KEY=<long-random-string>`. If `.env` is missing, a temporary key is generated via `get_random_secret_key()`.
 
 Server runs at http://127.0.0.1:8000/api/. Admin at http://127.0.0.1:8000/admin/.
 
@@ -34,6 +35,7 @@ Token-based authentication. Register or login to receive a token, then send it i
 |---|---|---|---|
 | POST | /api/registration/ | - | Register a customer or business user |
 | POST | /api/login/ | - | Login and receive a token |
+| GET | /api/profile/{pk}/ | Token | Retrieve a profile |
 | PATCH | /api/profile/{pk}/ | Token (owner) | Update own profile |
 | GET | /api/profiles/business/ | Token | List business profiles |
 | GET | /api/profiles/customer/ | Token | List customer profiles |
@@ -52,6 +54,8 @@ Token-based authentication. Register or login to receive a token, then send it i
 | POST | /api/reviews/ | Token (customer) | Create a review |
 | PATCH | /api/reviews/{id}/ | Token (author) | Update rating and description |
 | DELETE | /api/reviews/{id}/ | Token (author) | Delete a review |
+| GET | /api/base-info/ | - | Aggregated platform statistics |
+
 ## Project Structure
 
     coderr_project/
@@ -66,6 +70,8 @@ Token-based authentication. Register or login to receive a token, then send it i
     └── requirements.txt
 
 ## Tests
+
+    python manage.py test
 
 Coverage:
 
