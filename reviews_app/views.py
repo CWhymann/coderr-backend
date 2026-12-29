@@ -1,3 +1,4 @@
-from django.shortcuts import render
+"""Template views for the reviews app.
 
-# Create your views here.
+The API views live in reviews_app.api.views.
+"""
