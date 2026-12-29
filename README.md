@@ -1,133 +1,68 @@
 ﻿# Coderr Backend
 
-REST API for a service marketplace. Business users publish offers, customers place orders, and both sides interact through reviews.
+A REST API for a service marketplace built with Django and Django REST Framework.
 
-## Quickstart
+The application connects customers and business users. Businesses can publish offers with different service packages. Customers can place orders, and customers can review businesses after their interaction.
 
-### Prerequisites
+## Tech Stack
 
-- Python 3.12 or newer
-- Git
+- Python
+- Django
+- Django REST Framework
+- SQLite
+- Token Authentication
+- django-filter
 
-### Installation (Windows PowerShell)
-
-Clone the repository and navigate into the project directory:
+## Installation
 
 ```powershell
 git clone https://github.com/CWhymann/coderr-backend.git
 cd coderr-backend
-```
 
-Create and activate a virtual environment:
-
-```powershell
 python -m venv venv
 venv\Scripts\Activate.ps1
-```
 
-Install the dependencies:
-
-```powershell
 python -m pip install -r requirements.txt
-```
-
-Apply database migrations:
-
-```powershell
 python manage.py migrate
-```
-
-Create an administrator account:
-
-```powershell
-python manage.py createsuperuser
-```
-
-Start the development server:
-
-```powershell
 python manage.py runserver
 ```
 
-The API is available at:
+The API is available at `http://127.0.0.1:8000/api/`.
 
-http://127.0.0.1:8000/api/
+The Django admin interface is available at `http://127.0.0.1:8000/admin/`.
 
-The Django administration interface is available at:
+For local development, a `.env` file can be used to provide a `SECRET_KEY`. If none is configured, a random development key is generated at startup.
 
-http://127.0.0.1:8000/admin/
+## API Overview
 
-### Environment Configuration
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/registration/` | User registration |
+| POST | `/api/login/` | Token authentication |
+| GET, PATCH | `/api/profile/{pk}/` | Retrieve or update a profile |
+| GET | `/api/profiles/business/` | List business profiles |
+| GET | `/api/profiles/customer/` | List customer profiles |
+| GET, POST | `/api/offers/` | List or create offers |
+| GET, PATCH, DELETE | `/api/offers/{id}/` | Retrieve, update or delete an offer |
+| GET | `/api/offerdetails/{id}/` | Retrieve offer details |
+| GET, POST | `/api/orders/` | List or create orders |
+| PATCH | `/api/orders/{id}/` | Update order status |
+| GET | `/api/order-count/{business_user_id}/` | Count in-progress orders |
+| GET | `/api/completed-order-count/{business_user_id}/` | Count completed orders |
+| GET, POST | `/api/reviews/` | List or create reviews |
+| PATCH, DELETE | `/api/reviews/{id}/` | Update or delete a review |
+| GET | `/api/base-info/` | Platform statistics |
 
-The project uses `python-dotenv` to load environment variables from a `.env` file in the project root.
+## Main Features
 
-Create a `.env` file containing:
-
-```env
-SECRET_KEY=your-long-random-secret-key
-```
-
-If no `SECRET_KEY` is provided, Django generates a random development key at startup.
-
-**Important:** The current configuration is intended for local development. Before deploying the project, configure a persistent secret key, `DEBUG=False`, and the appropriate `ALLOWED_HOSTS` settings.
-
-The `.env` file is excluded from Git.
-
-## Usage
-
-### Authentication
-
-The API uses token-based authentication.
-
-Register a customer or business user:
-
-```powershell
-curl.exe -X POST http://127.0.0.1:8000/api/registration/ `
-  -H "Content-Type: application/json" `
-  -d '{"username":"max","email":"max@example.com","password":"SecurePass123!","repeated_password":"SecurePass123!","type":"customer"}'
-```
-
-Log in to receive an authentication token:
-
-```powershell
-curl.exe -X POST http://127.0.0.1:8000/api/login/ `
-  -H "Content-Type: application/json" `
-  -d '{"username":"max","password":"SecurePass123!"}'
-```
-
-Use the returned token in the `Authorization` header for authenticated requests:
-
-```powershell
-curl.exe http://127.0.0.1:8000/api/offers/ `
-  -H "Authorization: Token <token>"
-```
-
-### API Endpoints
-
-| Method | Path | Authentication | Description |
-|---|---|---|---|
-| POST | `/api/registration/` | Public | Register a customer or business user |
-| POST | `/api/login/` | Public | Login and receive a token |
-| GET | `/api/profile/{pk}/` | Token | Retrieve a profile |
-| PATCH | `/api/profile/{pk}/` | Token (owner) | Update own profile |
-| GET | `/api/profiles/business/` | Token | List business profiles |
-| GET | `/api/profiles/customer/` | Token | List customer profiles |
-| GET | `/api/offers/` | Public | List offers |
-| POST | `/api/offers/` | Token (business) | Create an offer with exactly 3 details |
-| GET | `/api/offers/{id}/` | Token | Retrieve an offer |
-| PATCH | `/api/offers/{id}/` | Token (owner) | Update an offer and its details |
-| DELETE | `/api/offers/{id}/` | Token (owner) | Delete an offer |
-| GET | `/api/offerdetails/{id}/` | Token | Retrieve an offer detail |
-| GET | `/api/orders/` | Token | List orders of the current user |
-| POST | `/api/orders/` | Token (customer) | Create an order from an offer detail |
-| PATCH | `/api/orders/{id}/` | Token (business owner) | Update order status |
-| GET | `/api/order-count/{business_user_id}/` | Token | Count in-progress orders |
-| GET | `/api/completed-order-count/{business_user_id}/` | Token | Count completed orders |
-| GET | `/api/reviews/` | Token | List reviews |
-| POST | `/api/reviews/` | Token (customer) | Create a review |
-| PATCH | `/api/reviews/{id}/` | Token (author) | Update rating and description |
-| DELETE | `/api/reviews/{id}/` | Token (author) | Delete a review |
-| GET | `/api/base-info/` | Public | Retrieve aggregated platform statistics |
+- Separate customer and business user roles
+- Token-based authentication
+- Profile management
+- Offer management with three service packages: `basic`, `standard` and `premium`
+- Order creation based on offer details
+- Order status management
+- Customer reviews and ownership-based permissions
+- Filtering, ordering and pagination
 
 ## Project Structure
 
@@ -148,37 +83,30 @@ coderr-backend/
 
 ## Tests
 
-Run the complete test suite:
+Run the test suite:
 
 ```powershell
 python manage.py test
 ```
 
-### Test Coverage
-
-Run the tests with coverage measurement:
+Run test coverage:
 
 ```powershell
 coverage run --source=. manage.py test
-```
-
-Display the coverage report:
-
-```powershell
 coverage report -m
 ```
 
 ## Notes
 
-- An offer must contain exactly three details with unique `offer_type` values: `basic`, `standard`, and `premium`.
-- When updating offer details via `PATCH /api/offers/{id}/`, each detail is identified by its `offer_type`. Missing, duplicate, or unknown values result in a `400 Bad Request` response.
-- A customer can review a business user only once. Duplicate reviews result in a `400 Bad Request` response.
-- Only customers can create reviews. Other user types receive a `403 Forbidden` response.
-- Only the business user associated with an order can change its status.
-- Valid order statuses are `in_progress`, `completed`, and `cancelled`.
-- Profile text fields are returned as empty strings instead of `null`.
-- Offer pagination uses `page_size`, with a default of 6 and a maximum of 100.
-- The `SECRET_KEY` is loaded from the `.env` file or generated for local development if no environment variable is provided.
-- The `.env` file is excluded from version control.
-- The SQLite database (`db.sqlite3`) and uploaded media files (`media/`) are not tracked by Git.
+- Offers contain exactly three details with unique offer types.
+- Offer details are identified by `offer_type` during updates.
+- Customers can submit one review per business user.
+- Only the associated business user can update an order's status.
+- Profile text fields are serialized as empty strings instead of `null`.
+- Offer pagination uses `page_size` (default: 6, maximum: 100).
 
+## Configuration
+
+The project uses environment variables for sensitive settings. The `.env` file, SQLite database and uploaded media files are excluded from version control.
+
+The current Django settings are intended for development, not production deployment.
