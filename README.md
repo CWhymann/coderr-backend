@@ -1,68 +1,100 @@
 ﻿# Coderr Backend
 
-A REST API for a service marketplace built with Django and Django REST Framework.
+REST API for a service marketplace built with Django and Django REST Framework. Business users publish offers, customers place orders, and both sides interact through reviews.
 
-The application connects customers and business users. Businesses can publish offers with different service packages. Customers can place orders, and customers can review businesses after their interaction.
+## Quickstart
 
-## Tech Stack
+Prerequisites: Python 3.12+, Git
 
-- Python
-- Django
-- Django REST Framework
-- SQLite
-- Token Authentication
-- django-filter
-
-## Installation
+Clone the repository and install the dependencies:
 
 ```powershell
 git clone https://github.com/CWhymann/coderr-backend.git
 cd coderr-backend
-
 python -m venv venv
 venv\Scripts\Activate.ps1
-
 python -m pip install -r requirements.txt
+```
+
+Apply migrations and create an administrator account:
+
+```powershell
 python manage.py migrate
+python manage.py createsuperuser
+```
+
+Start the development server:
+
+```powershell
 python manage.py runserver
 ```
 
-The API is available at `http://127.0.0.1:8000/api/`.
+The API is available at http://127.0.0.1:8000/api/.
+The admin interface is available at http://127.0.0.1:8000/admin/.
 
-The Django admin interface is available at `http://127.0.0.1:8000/admin/`.
+For local development, an optional `.env` file can be created in the project root:
 
-For local development, a `.env` file can be used to provide a `SECRET_KEY`. If none is configured, a random development key is generated at startup.
+```env
+SECRET_KEY=your-long-random-secret-key
+```
 
-## API Overview
+If no `SECRET_KEY` is configured, Django generates a random development key at startup. The `.env` file is excluded from Git.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/registration/` | User registration |
-| POST | `/api/login/` | Token authentication |
-| GET, PATCH | `/api/profile/{pk}/` | Retrieve or update a profile |
-| GET | `/api/profiles/business/` | List business profiles |
-| GET | `/api/profiles/customer/` | List customer profiles |
-| GET, POST | `/api/offers/` | List or create offers |
-| GET, PATCH, DELETE | `/api/offers/{id}/` | Retrieve, update or delete an offer |
-| GET | `/api/offerdetails/{id}/` | Retrieve offer details |
-| GET, POST | `/api/orders/` | List or create orders |
-| PATCH | `/api/orders/{id}/` | Update order status |
-| GET | `/api/order-count/{business_user_id}/` | Count in-progress orders |
-| GET | `/api/completed-order-count/{business_user_id}/` | Count completed orders |
-| GET, POST | `/api/reviews/` | List or create reviews |
-| PATCH, DELETE | `/api/reviews/{id}/` | Update or delete a review |
-| GET | `/api/base-info/` | Platform statistics |
+## Usage
 
-## Main Features
+### Authentication
 
-- Separate customer and business user roles
-- Token-based authentication
-- Profile management
-- Offer management with three service packages: `basic`, `standard` and `premium`
-- Order creation based on offer details
-- Order status management
-- Customer reviews and ownership-based permissions
-- Filtering, ordering and pagination
+The API uses token-based authentication. Register or log in to receive an authentication token. Include this token in the `Authorization` header for authenticated requests.
+
+Register a customer:
+
+```powershell
+curl.exe -X POST http://127.0.0.1:8000/api/registration/ `
+  -H "Content-Type: application/json" `
+  -d '{"username":"max","email":"max@example.com","password":"SecurePass123!","repeated_password":"SecurePass123!","type":"customer"}'
+```
+
+Log in:
+
+```powershell
+curl.exe -X POST http://127.0.0.1:8000/api/login/ `
+  -H "Content-Type: application/json" `
+  -d '{"username":"max","password":"SecurePass123!"}'
+```
+
+Use the returned token:
+
+```powershell
+curl.exe http://127.0.0.1:8000/api/offers/ `
+  -H "Authorization: Token <token>"
+```
+
+### Endpoints
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| POST | /api/registration/ | Public | Register a customer or business user |
+| POST | /api/login/ | Public | Login and receive a token |
+| GET | /api/profile/{pk}/ | Token | Retrieve a profile |
+| PATCH | /api/profile/{pk}/ | Token (owner) | Update own profile |
+| GET | /api/profiles/business/ | Token | List business profiles |
+| GET | /api/profiles/customer/ | Token | List customer profiles |
+| GET | /api/offers/ | Public | List offers |
+| POST | /api/offers/ | Token (business) | Create an offer with exactly 3 details |
+| GET | /api/offers/{id}/ | Token | Retrieve an offer |
+| PATCH | /api/offers/{id}/ | Token (owner) | Update an offer and its details |
+| DELETE | /api/offers/{id}/ | Token (owner) | Delete an offer |
+| GET | /api/offerdetails/{id}/ | Token | Retrieve an offer detail |
+| GET | /api/orders/ | Token | List orders of the current user |
+| POST | /api/orders/ | Token (customer) | Create an order from an offer detail |
+| PATCH | /api/orders/{id}/ | Token (business owner) | Update order status |
+| GET | /api/order-count/{business_user_id}/ | Token | Count in-progress orders |
+| GET | /api/completed-order-count/{business_user_id}/ | Token | Count completed orders |
+| GET | /api/reviews/ | Token | List reviews |
+| POST | /api/reviews/ | Token (customer) | Create a review |
+| PATCH | /api/reviews/{id}/ | Token (author) | Update rating and description |
+| DELETE | /api/reviews/{id}/ | Token (author) | Delete a review |
+| GET | /api/base-info/ | Public | Aggregated platform statistics |
 
 ## Project Structure
 
@@ -89,7 +121,7 @@ Run the test suite:
 python manage.py test
 ```
 
-Run test coverage:
+Coverage:
 
 ```powershell
 coverage run --source=. manage.py test
@@ -98,15 +130,16 @@ coverage report -m
 
 ## Notes
 
-- Offers contain exactly three details with unique offer types.
-- Offer details are identified by `offer_type` during updates.
-- Customers can submit one review per business user.
-- Only the associated business user can update an order's status.
-- Profile text fields are serialized as empty strings instead of `null`.
+- An offer must contain exactly three details with unique `offer_type` values: `basic`, `standard`, and `premium`.
+- When updating offer details via `PATCH /api/offers/{id}/`, each detail is identified by `offer_type`. Missing, duplicate, or unknown values result in a `400 Bad Request` response.
+- A customer can review a business user only once. Duplicate reviews return `400 Bad Request`.
+- Only customers can create reviews. Other user types receive `403 Forbidden`.
+- Only the business user associated with an order can change its status.
+- Valid order statuses are `in_progress`, `completed`, and `cancelled`.
+- Profile text fields are returned as empty strings instead of `null`.
 - Offer pagination uses `page_size` (default: 6, maximum: 100).
+- `SECRET_KEY` is loaded from `.env` or generated for local development if no environment variable is provided.
+- The `.env` file is excluded from Git.
+- `db.sqlite3` and uploaded files in `media/` are not tracked by Git.
 
-## Configuration
-
-The project uses environment variables for sensitive settings. The `.env` file, SQLite database and uploaded media files are excluded from version control.
-
-The current Django settings are intended for development, not production deployment.
+**Production note:** The current Django settings are intended for development. A production deployment requires appropriate settings for `SECRET_KEY`, `DEBUG`, and `ALLOWED_HOSTS.
