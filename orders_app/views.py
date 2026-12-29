@@ -1,3 +1,4 @@
-from django.shortcuts import render
+"""Template views for the orders app.
 
-# Create your views here.
+The API views live in orders_app.api.views.
+"""

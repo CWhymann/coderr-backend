@@ -1,9 +1,14 @@
+"""Admin registration for orders."""
+
 from django.contrib import admin
+
 from orders_app.models import Order
 
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
+    """Admin configuration for the Order model."""
+
     list_display = ('id', 'title', 'customer_user',
                     'business_user', 'status', 'price', 'created_at')
     list_filter = ('status',)

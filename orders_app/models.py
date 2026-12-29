@@ -1,8 +1,12 @@
-from django.db import models
+"""Models for customer orders."""
+
 from django.contrib.auth.models import User
+from django.db import models
 
 
 class Order(models.Model):
+    """An order placed by a customer for a business offer detail."""
+
     STATUS_CHOICES = [
         ('in_progress', 'In Progress'),
         ('completed', 'Completed'),
@@ -25,9 +29,12 @@ class Order(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
+        """Return order title and status."""
         return f'{self.title} ({self.status})'
 
     class Meta:
+        """Metadata for the Order model."""
+
         verbose_name = 'Order'
         verbose_name_plural = 'Orders'
         ordering = ['-created_at']
