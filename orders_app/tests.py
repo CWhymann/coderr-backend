@@ -83,6 +83,8 @@ class OrderTestCase(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data['status'], 'in_progress')
         self.assertEqual(Order.objects.count(), 2)
+        self._assert_order_copied_from_detail(
+            Order.objects.latest('created_at'))
 
     def test_create_order_business_forbidden(self):
         """Business user cannot create an order (403)."""
@@ -156,3 +158,15 @@ class OrderTestCase(APITestCase):
         url = reverse('completed-order-count', args=[self.customer_user.id])
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def _assert_order_copied_from_detail(self, order):
+        """Assert that the order copied all fields from the detail."""
+        self.assertEqual(order.customer_user, self.customer_user)
+        self.assertEqual(order.business_user, self.business_user)
+        self.assertEqual(order.title, self.detail.title)
+        self.assertEqual(order.revisions, self.detail.revisions)
+        self.assertEqual(order.delivery_time_in_days,
+                         self.detail.delivery_time_in_days)
+        self.assertEqual(order.price, self.detail.price)
+        self.assertEqual(order.features, self.detail.features)
+        self.assertEqual(order.offer_type, self.detail.offer_type)
