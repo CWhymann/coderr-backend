@@ -2,8 +2,7 @@
 
 REST API for a service marketplace. Business users publish offers, customers place orders, and both sides interact through reviews.
 
-[build](https://github.com/CWhymann/coderr-backend#tests) ([image](https://img.shields.io/badge/build-passing-brightgreen)) [version](https://github.com/CWhymann/coderr-backend#quickstart) ([image](https://img.shields.io/badge/version-1.0.0-blue)) [license](https://github.com/CWhymann/coderr-backend#license) ([image](https://img.shields.io/badge/license-MIT-blue))
-
+[![build](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/CWhymann/coderr-backend#tests) [![version](https://img.shields.io/badge/version-1.0.0-blue)](https://github.com/CWhymann/coderr-backend#quickstart) [![license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/CWhymann/coderr-backend#license)
 
 ## Quickstart
 
