@@ -1,3 +1,4 @@
-from django.shortcuts import render
+"""Template views for the offers app.
 
-# Create your views here.
+The API views live in offers_app.api.views.
+"""

@@ -1,3 +1,4 @@
-from django.shortcuts import render
+"""Template views for the auth app.
 
-# Create your views here.
+The API views live in auth_app.api.views.
+"""

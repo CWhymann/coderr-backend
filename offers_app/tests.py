@@ -6,22 +6,44 @@ from profiles_app.models import Profile
 from offers_app.models import Offer, OfferDetail
 
 
+def _offer_payload():
+    return {
+        'title': 'New Offer',
+        'description': 'Desc',
+        'details': [
+            {'title': 'Basic', 'revisions': 1, 'delivery_time_in_days': 5,
+                'price': 100, 'features': ['a'], 'offer_type': 'basic'},
+            {'title': 'Standard', 'revisions': 2, 'delivery_time_in_days': 7,
+                'price': 200, 'features': ['b'], 'offer_type': 'standard'},
+            {'title': 'Premium', 'revisions': 3, 'delivery_time_in_days': 10,
+                'price': 500, 'features': ['c'], 'offer_type': 'premium'},
+        ],
+    }
+
+
 class OfferTestCase(APITestCase):
     def setUp(self):
-        self.business_user = User.objects.create_user(username='business', password='pass')
-        self.customer_user = User.objects.create_user(username='customer', password='pass')
-        self.other_business = User.objects.create_user(username='other', password='pass')
+        self.business_user = User.objects.create_user(
+            username='business', password='pass')
+        self.customer_user = User.objects.create_user(
+            username='customer', password='pass')
+        self.other_business = User.objects.create_user(
+            username='other', password='pass')
         Profile.objects.create(user=self.business_user, type='business')
         Profile.objects.create(user=self.customer_user, type='customer')
         Profile.objects.create(user=self.other_business, type='business')
         self.offer, self.details = self.create_offer(self.business_user)
 
     def create_offer(self, user, title='Test Offer'):
-        offer = Offer.objects.create(user=user, title=title, description='Description')
+        offer = Offer.objects.create(
+            user=user, title=title, description='Description')
         details = [
-            OfferDetail.objects.create(offer=offer, title='Basic', revisions=1, delivery_time_in_days=5, price=100, features=['a'], offer_type='basic'),
-            OfferDetail.objects.create(offer=offer, title='Standard', revisions=2, delivery_time_in_days=7, price=200, features=['b'], offer_type='standard'),
-            OfferDetail.objects.create(offer=offer, title='Premium', revisions=3, delivery_time_in_days=10, price=500, features=['c'], offer_type='premium'),
+            OfferDetail.objects.create(offer=offer, title='Basic', revisions=1,
+                                       delivery_time_in_days=5, price=100, features=['a'], offer_type='basic'),
+            OfferDetail.objects.create(offer=offer, title='Standard', revisions=2,
+                                       delivery_time_in_days=7, price=200, features=['b'], offer_type='standard'),
+            OfferDetail.objects.create(offer=offer, title='Premium', revisions=3,
+                                       delivery_time_in_days=10, price=500, features=['c'], offer_type='premium'),
         ]
         return offer, details
 
@@ -41,7 +63,8 @@ class OfferTestCase(APITestCase):
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['count'], 1)
-        self.assertEqual(response.data['results'][0]['user'], self.other_business.id)
+        self.assertEqual(response.data['results']
+                         [0]['user'], self.other_business.id)
 
     def test_filter_offers_by_min_price(self):
         url = reverse('offer-list') + '?min_price=150'
@@ -82,15 +105,7 @@ class OfferTestCase(APITestCase):
 
     def test_create_offer_business(self):
         self.client.force_authenticate(user=self.business_user)
-        data = {
-            'title': 'New Offer',
-            'description': 'Desc',
-            'details': [
-                {'title': 'Basic', 'revisions': 1, 'delivery_time_in_days': 5, 'price': 100, 'features': ['a'], 'offer_type': 'basic'},
-                {'title': 'Standard', 'revisions': 2, 'delivery_time_in_days': 7, 'price': 200, 'features': ['b'], 'offer_type': 'standard'},
-                {'title': 'Premium', 'revisions': 3, 'delivery_time_in_days': 10, 'price': 500, 'features': ['c'], 'offer_type': 'premium'},
-            ]
-        }
+        data = _offer_payload()
         response = self.client.post(reverse('offer-list'), data, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Offer.objects.count(), 2)
@@ -106,7 +121,8 @@ class OfferTestCase(APITestCase):
 
     def test_create_offer_invalid_details(self):
         self.client.force_authenticate(user=self.business_user)
-        data = {'title': 'New', 'description': 'Desc', 'details': [{'title': 'One', 'revisions': 1, 'delivery_time_in_days': 5, 'price': 100, 'features': ['a'], 'offer_type': 'basic'}]}
+        data = {'title': 'New', 'description': 'Desc', 'details': [
+            {'title': 'One', 'revisions': 1, 'delivery_time_in_days': 5, 'price': 100, 'features': ['a'], 'offer_type': 'basic'}]}
         response = self.client.post(reverse('offer-list'), data, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 

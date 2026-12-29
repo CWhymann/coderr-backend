@@ -1,3 +1,4 @@
-from django.db import models
+"""Models for the base_info app.
 
-# Create your models here.
+No custom models are needed; base info is aggregated from other apps.
+"""

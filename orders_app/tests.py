@@ -7,24 +7,38 @@ from offers_app.models import Offer, OfferDetail
 from orders_app.models import Order
 
 
+def _create_user(username, profile_type):
+    user = User.objects.create_user(username=username, password='pass')
+    Profile.objects.create(user=user, type=profile_type)
+    return user
+
+
+def _create_order(customer, business):
+    return Order.objects.create(
+        customer_user=customer,
+        business_user=business,
+        title='Basic',
+        revisions=1,
+        delivery_time_in_days=5,
+        price=100,
+        features=['a'],
+        offer_type='basic',
+        status='in_progress',
+    )
+
+
 class OrderTestCase(APITestCase):
     def setUp(self):
-        self.business_user = User.objects.create_user(username='business', password='pass')
-        self.other_business = User.objects.create_user(username='other', password='pass')
-        self.customer_user = User.objects.create_user(username='customer', password='pass')
-        Profile.objects.create(user=self.business_user, type='business')
-        Profile.objects.create(user=self.other_business, type='business')
-        Profile.objects.create(user=self.customer_user, type='customer')
-        self.offer = Offer.objects.create(user=self.business_user, title='Offer', description='Desc')
+        self.business_user = _create_user('business', 'business')
+        self.other_business = _create_user('other', 'business')
+        self.customer_user = _create_user('customer', 'customer')
+        self.offer = Offer.objects.create(
+            user=self.business_user, title='Offer', description='Desc')
         self.detail = OfferDetail.objects.create(
-            offer=self.offer, title='Basic', revisions=1, delivery_time_in_days=5,
-            price=100, features=['a'], offer_type='basic'
-        )
-        self.order = Order.objects.create(
-            customer_user=self.customer_user, business_user=self.business_user,
-            title='Basic', revisions=1, delivery_time_in_days=5, price=100,
-            features=['a'], offer_type='basic', status='in_progress'
-        )
+            offer=self.offer, title='Basic', revisions=1,
+            delivery_time_in_days=5, price=100, features=['a'],
+            offer_type='basic')
+        self.order = _create_order(self.customer_user, self.business_user)
 
     def test_list_orders_customer(self):
         self.client.force_authenticate(user=self.customer_user)
@@ -50,38 +64,47 @@ class OrderTestCase(APITestCase):
 
     def test_create_order_customer(self):
         self.client.force_authenticate(user=self.customer_user)
-        response = self.client.post(reverse('order-list'), {'offer_detail_id': self.detail.id}, format='json')
+        response = self.client.post(
+            reverse('order-list'), {'offer_detail_id': self.detail.id},
+            format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data['status'], 'in_progress')
         self.assertEqual(Order.objects.count(), 2)
 
     def test_create_order_business_forbidden(self):
         self.client.force_authenticate(user=self.business_user)
-        response = self.client.post(reverse('order-list'), {'offer_detail_id': self.detail.id}, format='json')
+        response = self.client.post(
+            reverse('order-list'), {'offer_detail_id': self.detail.id},
+            format='json')
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_create_order_invalid_detail(self):
         self.client.force_authenticate(user=self.customer_user)
-        response = self.client.post(reverse('order-list'), {'offer_detail_id': 999}, format='json')
+        response = self.client.post(
+            reverse('order-list'), {'offer_detail_id': 999},
+            format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_patch_order_status_business(self):
         self.client.force_authenticate(user=self.business_user)
         url = reverse('order-detail', args=[self.order.id])
-        response = self.client.patch(url, {'status': 'completed'}, format='json')
+        response = self.client.patch(
+            url, {'status': 'completed'}, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['status'], 'completed')
 
     def test_patch_order_status_other_business_forbidden(self):
         self.client.force_authenticate(user=self.other_business)
         url = reverse('order-detail', args=[self.order.id])
-        response = self.client.patch(url, {'status': 'completed'}, format='json')
+        response = self.client.patch(
+            url, {'status': 'completed'}, format='json')
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_patch_order_status_customer_forbidden(self):
         self.client.force_authenticate(user=self.customer_user)
         url = reverse('order-detail', args=[self.order.id])
-        response = self.client.patch(url, {'status': 'completed'}, format='json')
+        response = self.client.patch(
+            url, {'status': 'completed'}, format='json')
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_order_count(self):

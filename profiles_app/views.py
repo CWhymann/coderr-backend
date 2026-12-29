@@ -1,3 +1,4 @@
-from django.shortcuts import render
+"""Template views for the profiles app.
 
-# Create your views here.
+The API views live in profiles_app.api.views.
+"""

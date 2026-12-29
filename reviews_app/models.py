@@ -3,8 +3,10 @@ from django.contrib.auth.models import User
 
 
 class Review(models.Model):
-    business_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reviews_received')
-    reviewer = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reviews_given')
+    business_user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='reviews_received')
+    reviewer = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='reviews_given')
     rating = models.IntegerField()
     description = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)

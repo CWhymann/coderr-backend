@@ -3,6 +3,17 @@ from offers_app.models import OfferDetail
 from orders_app.models import Order
 
 
+def _order_fields(offer_detail):
+    return {
+        'title': offer_detail.title,
+        'revisions': offer_detail.revisions,
+        'delivery_time_in_days': offer_detail.delivery_time_in_days,
+        'price': offer_detail.price,
+        'features': offer_detail.features,
+        'offer_type': offer_detail.offer_type,
+    }
+
+
 class OrderSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
@@ -20,7 +31,8 @@ class OrderSerializer(serializers.ModelSerializer):
             'created_at',
             'updated_at',
         ]
-        read_only_fields = ['id', 'customer_user', 'business_user', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'customer_user',
+                            'business_user', 'created_at', 'updated_at']
 
 
 class OrderCreateSerializer(serializers.ModelSerializer):
@@ -36,19 +48,13 @@ class OrderCreateSerializer(serializers.ModelSerializer):
         return value
 
     def create(self, validated_data):
-        offer_detail = OfferDetail.objects.get(id=validated_data['offer_detail_id'])
-        offer = offer_detail.offer
-        user = self.context['request'].user
+        offer_detail = OfferDetail.objects.get(
+            id=validated_data['offer_detail_id'])
         return Order.objects.create(
-            customer_user=user,
-            business_user=offer.user,
-            title=offer_detail.title,
-            revisions=offer_detail.revisions,
-            delivery_time_in_days=offer_detail.delivery_time_in_days,
-            price=offer_detail.price,
-            features=offer_detail.features,
-            offer_type=offer_detail.offer_type,
+            customer_user=self.context['request'].user,
+            business_user=offer_detail.offer.user,
             status='in_progress',
+            **_order_fields(offer_detail),
         )
 
 

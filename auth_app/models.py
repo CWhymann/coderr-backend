@@ -1,3 +1,4 @@
-from django.db import models
+"""Models for the auth app.
 
-# Create your models here.
+No custom models are needed; Django's built-in User is used.
+"""

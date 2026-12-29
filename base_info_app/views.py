@@ -1,3 +1,4 @@
-from django.shortcuts import render
+"""Template views for the base_info app.
 
-# Create your views here.
+The API views live in base_info_app.api.views.
+"""

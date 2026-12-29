@@ -1,3 +1,4 @@
-from django.contrib import admin
+"""Admin registration for the auth app.
 
-# Register your models here.
+No models of this app are registered in the admin.
+"""

@@ -7,5 +7,6 @@ router.register(r'offers', OfferViewSet, basename='offer')
 
 urlpatterns = [
     path('', include(router.urls)),
-    path('offerdetails/<int:pk>/', OfferDetailView.as_view(), name='offerdetail-detail'),
+    path('offerdetails/<int:pk>/', OfferDetailView.as_view(),
+         name='offerdetail-detail'),
 ]

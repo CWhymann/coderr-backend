@@ -1,8 +1,18 @@
+"""URL routes for the profiles API."""
+
 from django.urls import path
-from .views import ProfileDetailView, BusinessProfileListView, CustomerProfileListView
+
+from .views import (
+    BusinessProfileListView,
+    CustomerProfileListView,
+    ProfileDetailView,
+)
 
 urlpatterns = [
-    path('profile/<int:pk>/', ProfileDetailView.as_view(), name='profile-detail'),
-    path('profiles/business/', BusinessProfileListView.as_view(), name='profiles-business'),
-    path('profiles/customer/', CustomerProfileListView.as_view(), name='profiles-customer'),
+    path('profile/<int:pk>/',
+         ProfileDetailView.as_view(), name='profile-detail'),
+    path('profiles/business/',
+         BusinessProfileListView.as_view(), name='profiles-business'),
+    path('profiles/customer/',
+         CustomerProfileListView.as_view(), name='profiles-customer'),
 ]
