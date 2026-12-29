@@ -1,5 +1,13 @@
+"""URL routes for the orders API."""
+
 from django.urls import path
-from .views import OrderListCreateView, OrderUpdateView, OrderCountView, CompletedOrderCountView
+
+from .views import (
+    CompletedOrderCountView,
+    OrderCountView,
+    OrderListCreateView,
+    OrderUpdateView,
+)
 
 urlpatterns = [
     path('orders/', OrderListCreateView.as_view(), name='order-list'),
